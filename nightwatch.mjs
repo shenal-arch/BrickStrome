@@ -29,11 +29,14 @@ try {
   });
   const deploy = async (stage, name) => {
     await page.waitForFunction(
-      (n) => dev.state.stage === n && dev.state.mode === "opsNext",
+      (n) => dev.state.stage === n && dev.state.mode === "story",
       stage,
       { timeout: 8000 },
     );
     assert.deepEqual(errors, []);
+    if (stage === 3) await page.keyboard.press("Escape");
+    else
+      for (let line = 0; line < 3; line++) await page.keyboard.press("Space");
     await page
       .locator('#modal[data-mode="opsNext"]')
       .waitFor({ timeout: 5000 });

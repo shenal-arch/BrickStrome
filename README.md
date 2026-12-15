@@ -1,10 +1,16 @@
-# Brickstorm • Siege of Neon Harbor — Solo edition 3.1
+# Brickstorm • Siege of Neon Harbor — The Lost Minute • Solo edition 4.0
 
 **[Play in your browser](https://brickstrome.shenal.workers.dev/)** or **[download the standalone game](https://github.com/shenal-arch/BrickStrome/raw/refs/heads/main/Brickstorm.html)** (50 MB). Save the HTML file to your computer and double-click it to play. The separate `index.html` is the Vite development entry point.
 
 Open **Brickstorm.html** in Microsoft Edge or Google Chrome on Windows 11. The standalone game includes the 3D engine, models, fonts, missions and synthesized audio. No server, network access or installation is needed to play. Use a landscape window and a browser with WebGL 2 enabled.
 
-Choose a portrait and select **Start Campaign** or **Continue**. **Mission Select** opens any of the ten campaign missions. **Nightwatch** offers a separate eight-stage challenge with its own checkpoints. **Difficulty** applies to all three modes.
+Choose a portrait and select **Start Campaign** or **Continue**. Go to **Mission Select → 11–20 Lost Minute** to jump straight into the new story, or **Side missions** for five optional jobs. **Nightwatch** offers a separate eight-stage rescue operation. **Difficulty** applies across the game.
+
+## The missing minute
+
+The harbor clock skipped from 6:16 to 6:18. Tickwright hears a voice on a dead radio channel. Find the missing recording and work out what the Warden was asked to save.
+
+Every campaign mission, side mission and Nightwatch stage ends with a short text conversation. Your current hero joins the scene. The action and timers stop while you read. Press **E**, **Space**, **Enter** or **→** to advance, **←** to go back and **Esc** to skip. You can also use the buttons. **Mission Select → Story log** replays unlocked scenes with the hero who finished the mission. Skipped scenes stay unlocked. For older campaign and Nightwatch saves, the log uses your saved hero for earlier missions and stages. Replaying a conversation leaves your saves alone.
 
 On your first patrol, approach the enemies along the avenue, fire with **K** and switch to **J** when they close in. Press **R** to dodge an incoming hit. After the patrol falls, follow the gold marker to Tickwright and press **E**.
 
@@ -68,6 +74,7 @@ Choose **Easy**, **Normal**, **Hard**, **Heroic** or **Nightmare** on the title 
 | 5–6 | Challenging | Elite patrols, shockwaves and rescue under fire |
 | 7–8 | Hard | Moving platforms, ambushes and Driftblade |
 | 9–10 | Very hard | Timed crystal routing and three-phase boss combat |
+| 11–20 | Very hard | Timed objectives, escort defenses, hazardous routes and three boss rematches |
 
 The solo rules apply 15% more incoming damage, 10% more standard enemy health before rounding, 10% faster enemy pursuit and 15% longer power cooldowns relative to the earlier solo rules at the same setting. Defeated enemies drop health 20% less often over time. Mission rewards, health crates and full checkpoint recovery remain available. Higher settings shorten countdowns, tighten enemy coordination and increase pressure during beacon defense. Heroic and Nightmare add a fourth pulse bomb.
 
@@ -111,7 +118,34 @@ Three linked missions use four existing Aftershock locations. The game checkpoin
 7. **Skybridge Run** — Sprint and double jump through eight gold gates. Adjust your direction in the air to track moving platforms. Falling returns you to your last gate.
 8. **Frostline Convoy** — Keep the rover moving by staying inside its green circle. Clear three ambushes, including Driftblade, and reach the outpost. After the second ambush, stand inside the rover ring and press **E** as the white marker crosses the green band on each of three rotor gauges. Missed attempts cost time, and you keep your successful inputs.
 9. **Solar Foundry** — Jump over the sweeping energy bars. Tune Moon, Sun, Star and Sun in that order with **E**. Defeat Driftblade after tuning the second crystal. The countdown continues while you fight.
-10. **The Rift Engine** — Use **E** at both gold pylons each time the Warden shields itself. Dodge the final targeted attack to open its core. Victory unlocks free roam.
+10. **The Rift Engine** — Use **E** at both gold pylons each time the Warden shields itself. Dodge the final targeted attack to open its core. The clock tower in Signal Heights leads into the next arc.
+
+### The Lost Minute
+
+Each objective has its own timer and checkpoint. Follow the gold marker. When a hit knocks cargo loose, return to the pickup and press **E**. For a switch sequence, count the lights above each switch. A mistaken input costs three seconds. Getting spotted on a stealth route costs six seconds and brings reinforcements. Finish the infiltration undetected for 400 bonus points.
+
+11. **Dead Air** — Clear the roof, time three presses of **E** in the green band and defend the uplink.
+12. **Saltwater Trail** — Double jump across the containers, carry the recorder and take the mooring back from Driftblade.
+13. **Under Glass** — Slip past the moving search beams, escort the gardener and protect the nursery.
+14. **Backfeed** — Route the current, reach the high lock in midair and synchronize the furnace.
+15. **False Witness** — Collect four fragments, tune the signal and face Vesper Coil’s reflections. Look for the boss health bar.
+16. **Thin Ice** — Cross the slalom, bring the engineer back and deliver the projection lantern.
+17. **Undertow** — Restart four pumps, carry the seal and hold the drain. Jump or climb onto a raised platform before each floor surge.
+18. **The Long Bell** — Defend the west bell, sprint across the garden, protect the east bell and defeat the last guard.
+19. **Borrowed Fire** — Reverse the six-switch sequence and move a hot core through the sweeps. Watch for Kilnlock’s staggered vents.
+20. **Six Seventeen** — Recover four recordings, defend the broadcast and defeat the Warden’s final echo. Sidestep the line of strikes. Victory unlocks free roam.
+
+### Side missions
+
+Each job awards 750 completion points, plus points for time left and combat. The five jobs have their own completion marks and share one side checkpoint.
+
+| Mission | Route |
+| --- | --- |
+| Lost Property | Search Pier 17 for missing suitcases and return the brass case. |
+| Pirate Radio | Tune the rooftop receiver and keep the song on the air. |
+| Seed Library | Sneak into Bell Garden and water the seed beds. |
+| Blue Shift | Race through the pass and guide a medic to safety. |
+| After Hours | Reconnect the time clock in Tide Vault and clear the watchman. |
 
 ## Sound and music
 
@@ -125,7 +159,7 @@ The score uses eight original cues, with separate percussion and string layers f
 
 ## Saving and retrying
 
-Saved hero numbers 1–8 keep the same combat roles in the new roster. The main campaign, Mission Select and Nightwatch each store a separate checkpoint in your browser profile. Restarting Nightwatch replaces only the operation checkpoint. Audio and difficulty preferences apply across all three modes. The first solo launch defaults to Normal. Starting a different mission in Mission Select replaces that slot. The title screen’s Continue button always uses the main campaign. If you completed the original five-mission game, Continue carries that save into mission 6 with your score and collectibles. City free roam now follows mission 10. Keep the HTML file at the same path and use the same browser. Private browsing, disabling local storage, moving the file or clearing browser data may lose access to a save. If storage is blocked, checkpoints last for the current session.
+Saved hero numbers 1–8 keep the same combat roles in the new roster. The main campaign, Mission Select, side missions and Nightwatch each store a separate checkpoint in your browser profile. Restarting Nightwatch replaces only the operation checkpoint. Audio and difficulty preferences apply across all saves. The first solo launch defaults to Normal. Starting a different mission in Mission Select replaces that slot. The title screen’s Continue button always uses the main campaign. If you completed the original five-mission game, Continue carries that save into mission 6 with your score and collectibles. If your older save already unlocked city free roam after mission 10, you keep it. Select mission 11 in Mission Select to start the new story separately. Keep the HTML file at the same path and use the same browser. Private browsing, disabling local storage, moving the file or clearing browser data may lose access to a save. If storage is blocked, checkpoints last for the current session.
 
 The game saves at mission transitions, relay activations, generator destruction and blue stud pickups. Aftershock also saves each rescue, gate landing, completed ambush and correct crystal input. A retry restores health, restarts the mission timer and retains completed checkpoint objectives, returning you to the level entrance or your last skybridge or convoy checkpoint. Retrying the Warden restarts that fight. Ordinary pickups and damage since the checkpoint can roll back. New Campaign asks before replacing your save.
 
@@ -147,23 +181,25 @@ npm.cmd test
 
 The offline build writes `dist/Brickstorm.html`. The 80 original WAV recordings in `assets/` ship with the source. Run `npm.cmd run compose` to regenerate them from the synthesis and composition code, then rebuild to embed the new audio. Playing the standalone file does not require Node.
 
-The automated tests use installed Chrome with Playwright Core. They exercise campaign and Nightwatch progression, fail and retry paths, hero switching, old saves, the sliders, and actual Web Audio output. Run `node release-test.mjs msedge` to check the standalone file in Edge.
+The automated tests use installed Chrome with Playwright Core. They exercise the 20 campaign missions, five side missions, Nightwatch, conversation replay, fail and retry paths, hero switching, old saves, the sliders, and actual Web Audio output. Run `node release-test.mjs msedge` to check the standalone file in Edge.
 
 | File | Purpose |
 | --- | --- |
 | main.js | Menus, input, follow camera, HUD and minimap |
 | game.js | Combat, AI, physics, missions, saves and powers |
 | balance.js | Difficulty options and combat multipliers |
+| lostminute.js | New campaign missions, side missions, objectives and boss variations |
+| story.js | Dialogue and the local story log |
 | operations.js | Nightwatch objectives, patrols, escorts, timed events and solo puzzles |
 | cast.js | Hero abilities, combat values, story roles and palettes |
 | figures.js and prints.js | Articulated 3D characters, gear, face designs and costume artwork |
 | city.js | Streets, props, rooftop lifts, pickups and traffic |
-| zones.js | Five Aftershock environments, ambient motion, interactive props and Rift Warden armor |
+| zones.js | Eight mission environments, ambient motion, interactive props and Rift Warden armor |
 | kit.js | Three.js geometry, materials, batching and drawing helpers |
 | audio.js | Web Audio mixer, music transitions, positional effects and preferences |
 | compose.mjs, bank.js and assets | Original instrumental scores, sound synthesis, WAV library and imports |
 | build.mjs | Standalone offline bundling |
-| campaign.mjs, nightwatch.mjs, sound-test.mjs and release-test.mjs | Simulation, audio and browser regression tests |
+| campaign.mjs, nightwatch.mjs, expansion.mjs, sound-test.mjs and release-test.mjs | Simulation, audio and browser regression tests |
 
 ## Visual references and credits
 

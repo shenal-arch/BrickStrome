@@ -97,7 +97,7 @@ try {
   await page.reload();
   await page.locator("#play").click();
   await page.waitForFunction(
-    () => document.querySelector("#chapter").textContent === "Mission 06 / 10",
+    () => document.querySelector("#chapter").textContent === "Mission 06 / 20",
   );
   const main = await page.evaluate((key) => localStorage.getItem(key), key);
   assert.equal(JSON.parse(main).score, oldSave.score);
@@ -108,7 +108,7 @@ try {
   assert.equal(await page.locator(".levels button").count(), 10);
   await page.locator('[data-phase="6"]').click();
   await page.waitForFunction(
-    () => document.querySelector("#chapter").textContent === "Mission 07 / 10",
+    () => document.querySelector("#chapter").textContent === "Mission 07 / 20",
   );
   await page.keyboard.down("w");
   await page.keyboard.down("Shift");
@@ -130,7 +130,7 @@ try {
   await page.reload();
   await page.locator("#play").click();
   await page.waitForFunction(
-    () => document.querySelector("#chapter").textContent === "Mission 06 / 10",
+    () => document.querySelector("#chapter").textContent === "Mission 06 / 20",
   );
   const checkpoint = await page.evaluate(
     (key) => localStorage.getItem(key),

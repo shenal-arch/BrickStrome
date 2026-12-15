@@ -88,6 +88,30 @@ export const sites = [
     light: [0xc6f6ff, 1.95, 0xc3bbff],
     build: orbit,
   },
+  {
+    name: "Signal Heights",
+    w: 23,
+    d: 26,
+    sky: [0xfa7c98, 0x5744a5, 0x111536],
+    light: [0xffe0ae, 2.3, 0xd6cbff],
+    build: heights,
+  },
+  {
+    name: "Bell Garden",
+    w: 23,
+    d: 26,
+    sky: [0xffe7af, 0x54dfe6, 0x347ac4],
+    light: [0xffefbf, 2.45, 0xd1ffe6],
+    build: garden,
+  },
+  {
+    name: "Tide Vault",
+    w: 23,
+    d: 26,
+    sky: [0x15bca6, 0x14557e, 0x0b1736],
+    light: [0x9ff4ff, 2.65, 0xaec6fe],
+    build: vault,
+  },
 ];
 export function setZone(phase) {
   if (zone) zone.root.visible = false;
@@ -671,4 +695,181 @@ export function armor(f) {
   );
   shield.visible = false;
   return { core, shield };
+}
+// The Lost Minute districts share the city's batched plastic brick geometry.
+function heights(z) {
+  floor(z, 0x374275);
+  for (let i = 0; i < 48; i++) {
+    const a = (i * TAU) / 48,
+      r = 42 + 13 * sin(i * 8) ** 2,
+      x = r * cos(a),
+      d = r * sin(a),
+      y = 9 + 17 * cos(i * 23);
+    part([0x372a61, 0x212547, 0x25255a][i % 3], 7, 60, 7, x, y - 30, d);
+    part(i % 3 ? ice : rose, 7.2, 0.25, 7.2, x, y, d);
+    for (let j = 0; j < 9; j++) {
+      if ((j + i) % 5 === 0) continue;
+      part(
+        (i + j) % 3 ? flat(0x8da2ed) : gold,
+        7.05,
+        0.36,
+        7.05,
+        x,
+        y - 2 - j * 2,
+        d,
+      );
+    }
+  }
+  for (const s of [-1, 1]) {
+    for (const b of [-1, 1]) {
+      let x = 20 * s,
+        d = 22 * b;
+      part(navy, 3, 13, 3, x, 6.5, d);
+      for (let i = 0; i < 6; i++)
+        part(i % 2 ? rose : ice, 3.15, 0.18, 3.15, x, 1 + i * 2, d);
+      const antenna = group(z.root, x, 13, d);
+      for (let j = 0; j < 2; j++)
+        box(antenna, white, 7, 0.25, 0.3, 0, j * 0.66, 0);
+      cyl(antenna, trim, 0.24, 3, 0, 0.75, 0);
+      cyl(antenna, rose, 0.18, 0.53, 0, 2.45, 0);
+      z.motions.push((t) => (antenna.rotation.y = t * s * 0.73));
+    }
+    for (const b of [-1, 1]) block(z, s * 7, b * 7, 4.2, 3, 1.65, 0x516492);
+    for (let j = -23; j < 24; j += 4)
+      part(s < 0 ? rose : ice, 0.21, 0.055, 2.74, s * 17.2, 0.034, j);
+  }
+  for (const r of [3.9, 4.34, 5.1]) ring(z.root, ice, r, 0.046, 0, 0.035, 0);
+  const clock = group(z.root, 0, 9, -29);
+  cyl(clock, navy, 5.4, 0.5, 0, 0, 0).rotation.x = PI / 2;
+  for (let j = 0; j < 12; j++) {
+    let a = (j * PI) / 6;
+    box(
+      clock,
+      j % 3 ? ice : gold,
+      0.29,
+      0.86,
+      0.1,
+      4.62 * sin(a),
+      4.62 * cos(a),
+      0.34,
+    ).rotation.z = -a;
+  }
+  for (let [length, angle] of [
+    [2.6, (6.28 * PI) / 6],
+    [3.82, (17 * PI) / 30],
+  ]) {
+    box(
+      clock,
+      white,
+      0.24,
+      length,
+      0.14,
+      (sin(angle) * length) / 2,
+      (cos(angle) * length) / 2,
+      0.42,
+    ).rotation.z = -angle;
+  }
+  text(z.root, "HARBOR FM", "#65efff", 0, 2, -28.3, 9, 1.82);
+}
+function garden(z) {
+  floor(z, 0x80ad86);
+  for (let s of [-1, 1]) {
+    for (let d = -30; d <= 30; d += 6) {
+      let h = 6 + 2 * sin(d * 7);
+      part(0x714133, 1.6, h, 1.6, s * 25, h / 2, d);
+      for (let j = 0; j < 3; j++)
+        part(
+          [0x146654, 0x22a464, 0x79ca4a][j],
+          8 - 1.92 * j,
+          2.8,
+          7 - 1.23 * j,
+          s * 25,
+          h + 2 * j,
+          d,
+        );
+      for (let j = 0; j < 7; j++)
+        part(
+          [rose, white, gold][j % 3],
+          0.49,
+          0.53,
+          0.51,
+          s * (21.75 + sin(j) * 0.58),
+          0.32,
+          d + cos(j) * 2,
+        );
+    }
+    for (let j of [-1, 1]) {
+      const x = s * 8,
+        d = j * 8;
+      block(z, x, d, 5, 4, 1.15, 0xe1c58c);
+      for (let i = 0; i < 5; i++) {
+        let px = x + i - 2;
+        part(0x298e59, 0.88, 0.56, 3.55, px, 1.28, d);
+        for (let b of [-1, 1])
+          nub(i % 2 ? 0xff5982 : 0xffcc45, px, 1.56, d + b * 0.99, 0.34);
+      }
+    }
+    part(0xeddcb1, 0.19, 0.028, 51, s * 3, 0.022, 0);
+    for (let i = 0; i < 7; i++)
+      part(0x39a783, 2.6, 1.33, 3.7, s * 20, 0.6, -23 + i * 7.5);
+  }
+  for (let j = -24; j <= 24; j += 12) {
+    const arch = ring(z.root, 0xe9eee0, 25, 0.27, 0, 0, j);
+    arch.rotation.x = 0;
+    cyl(z.root, 0x115053, 0.3, 56, 0, 24.9, 0).rotation.x = PI / 2;
+    const bell = group(z.root, 0, 22, j);
+    cyl(bell, 0xffae23, 1.34, 2.5, 0, -1, 0, 0.65);
+    cyl(bell, gold, 1.5, 0.31, 0, -2.26, 0);
+    z.motions.push((t) => (bell.rotation.z = sin(t * 1.8 + j) * 0.3));
+  }
+  for (let i = -7; i <= 7; i++)
+    part(0x218250, 3.35, 5 + 2 * cos(i * 3), 3, i * 3.3, 1, -29);
+  text(z.root, "BELL GARDEN", "#fcde65", 0, 5, -27, 13, 2.45);
+}
+function vault(z) {
+  floor(z, 0x1e425b);
+  for (let s of [-1, 1]) {
+    for (let j = -24; j <= 24; j += 6) {
+      part(0x0f2139, 2, 13, 3, s * 24, 5, j);
+      part(ice, 0.16, 9, 0.34, s * 22.94, 5, j);
+      part(0x2d6d79, 3, 1.42, 5.95, s * 24, 12, j);
+    }
+    for (let i = 0; i < 3; i++)
+      cyl(
+        z.root,
+        i === 1 ? 0xf29929 : 0x268990,
+        0.62,
+        60,
+        s * 23,
+        2.5 + i * 2,
+        0,
+      ).rotation.x = PI / 2;
+    for (const b of [-1, 1]) {
+      block(z, s * 8, b * 8, 5, 5, 1.76, 0x2b6983);
+      part(mint, 5.02, 0.125, 5.02, s * 8, 1.59, b * 8);
+    }
+    for (let i = 0; i < 8; i++)
+      part(s > 0 ? mint : gold, 0.27, 0.039, 3.38, s * 3, 0.02, i * 6 - 21);
+  }
+  for (const d of [-29, 29]) {
+    part(navy, 56, 22, 1, 0, 8, d);
+    const wheel = group(z.root, 0, 8, d - Math.sign(d));
+    for (let i = 0; i < 12; i++) {
+      let a = (i * PI) / 6;
+      box(
+        wheel,
+        0x377e93,
+        1.8,
+        4.85,
+        0.64,
+        sin(a) * 4,
+        cos(a) * 4,
+        0,
+      ).rotation.z = 0.3 - a;
+    }
+    for (const r of [1.9, 6.9, 7.3])
+      ring(wheel, mint, r, 0.136, 0, 0, 0).rotation.x = 0;
+    z.motions.push((t) => (wheel.rotation.z = t * 0.42));
+  }
+  text(z.root, "TIDE VAULT", "#65ffee", 0, 2, -26.9, 10, 2.2);
 }

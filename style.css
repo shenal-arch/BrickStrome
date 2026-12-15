@@ -872,3 +872,157 @@ main {
     gap: 0.25em;
   }
 }
+/* Mission board and radio conversations */
+.chapterTabs {
+  display: grid;
+  grid-template-columns: 1fr 1.28fr 1.12fr 0.9fr;
+  gap: 0.35em;
+  margin: 1em 0;
+}
+.chapterTabs button {
+  padding: 0.6em 0.15em;
+  font-size: 1em;
+  border: 0;
+  border-bottom: 0.18em solid #778ec5;
+  background: #071730;
+  text-transform: uppercase;
+}
+.chapterTabs button[aria-pressed="true"] {
+  color: var(--dark);
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.chapterTabs button:hover {
+  border-color: var(--cyan);
+}
+.levels i {
+  font: bold 0.9em Arial;
+  color: #7cffa1;
+  margin-left: auto;
+}
+.levels.sideGrid {
+  grid-template-columns: 1fr;
+}
+.logGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.36em;
+  max-height: 41vh;
+  overflow: auto;
+}
+.logGrid button {
+  font-size: 1em;
+  text-align: left;
+  padding: 0.63em;
+}
+#modal[data-mode="story"] {
+  align-items: end;
+  background: linear-gradient(#050d284f, #060e2922 30%, #01061cb8);
+  backdrop-filter: none;
+  padding-bottom: 7vh;
+}
+#modal[data-mode="story"] section {
+  position: relative;
+  isolation: isolate;
+  width: min(940px, 90vw);
+  max-height: 87vh;
+  border: 1px solid #81aff875;
+  border-top: 0.29em solid var(--speaker);
+  background: linear-gradient(115deg, #193a6f 0%, #091633 54%, #07132bf7);
+  padding: 1.34em 1.85em 1.36em 27%;
+  padding-left: min(245px, 24vw);
+  box-shadow: 0 12px 80px #0009;
+}
+#modal[data-mode="story"] h1 {
+  font-size: 2.36em;
+  margin: 0.12em 0;
+  color: white;
+}
+#modal[data-mode="story"] #eyebrow {
+  color: var(--speaker);
+}
+#modal[data-mode="story"] #buttons {
+  margin-top: 0.58em;
+  gap: 0.6em;
+}
+#modal[data-mode="story"] #buttons button {
+  min-width: 5.8em;
+}
+.speaker {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 24%;
+  background:
+    radial-gradient(#72acde66 1.2px, transparent 1.55px) 0 0 / 7px 7px,
+    linear-gradient(140deg, #ffffff20, #040f25);
+  clip-path: polygon(0 0, 100% 0, 83% 100%, 0 100%);
+  display: grid;
+  place-items: center;
+}
+.speaker:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, var(--speaker), transparent 74%);
+  opacity: 0.6;
+}
+.speaker img {
+  width: 103%;
+  margin-left: -8%;
+  filter: drop-shadow(5px 8px 0 #0003);
+}
+.line {
+  min-height: 2.84em;
+  color: #ebf5ff;
+  font: 600 1.2em/1.38 Barlow;
+}
+.pages {
+  display: flex;
+  align-items: center;
+  gap: 0.36em;
+  color: #a8c9f7;
+  font: 0.81em Cond;
+  letter-spacing: 0.1em;
+  margin: 0.7em 0;
+}
+.pages i {
+  width: 1.85em;
+  height: 0.25em;
+  background: #466399;
+}
+.pages .lit {
+  background: var(--speaker);
+}
+.pages span {
+  margin-left: 0.36em;
+}
+@media (max-width: 700px) {
+  .chapterTabs,
+  .logGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .levels {
+    gap: 0.45em;
+  }
+  .levels button {
+    gap: 0.4em;
+    font-size: 1em;
+  }
+  #modal[data-mode="story"] section {
+    padding: 1.2em;
+  }
+  #modal[data-mode="story"] h1 {
+    font-size: 1.85em;
+    margin: 0.64em 0;
+  }
+  .speaker {
+    inset: 2em 0 auto auto;
+    width: 18%;
+    clip-path: none;
+    background: none;
+  }
+  #modal[data-mode="story"] #buttons button {
+    font-size: 0.93em;
+    min-width: 0;
+  }
+}

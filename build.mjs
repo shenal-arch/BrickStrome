@@ -6,7 +6,7 @@ const api = `
 import * as audio from './audio.js'
 import * as game from './game.js'
 import * as city from './city.js'
-window.dev={T,figure,pose,audio,settings,...game,...city,begin,hud,chase,camera,renderer,scene,frame,resume,pause,title,guide,titleFrame}
+window.dev={T,figure,pose,audio,settings,...game,...city,get zone(){return game.zone},begin,hud,chase,camera,renderer,scene,frame,resume,pause,title,guide,titleFrame}
 `;
 const js = (
   await build({

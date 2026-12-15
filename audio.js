@@ -399,14 +399,16 @@ export function soundtrack(s, p, enemies, cars, z, remaining, menu) {
       s.fanfare > 0
         ? "victory"
         : boss
-          ? s.phase === 9
+          ? z?.phase === 9
             ? "final"
             : "boss"
           : !p.stealth && ctx.currentTime - lastCombat < 2.1
             ? "fight"
             : "city";
     environment = z
-      ? ["port", "sky", "pass", "forge", "orbit"][s.phase - 5]
+      ? ["port", "sky", "pass", "forge", "orbit", "sky", "city", "port"][
+          z.phase - 5
+        ]
       : p.p.y > 6
         ? "roof"
         : "city";
@@ -456,7 +458,17 @@ export function soundtrack(s, p, enemies, cars, z, remaining, menu) {
       sound("heart");
     }
   } else if (mode === "lost") next = "failure";
-  else if (["victory", "arrival", "brief", "opsWon", "opsNext"].includes(mode))
+  else if (
+    [
+      "victory",
+      "arrival",
+      "brief",
+      "story",
+      "sideWon",
+      "opsWon",
+      "opsNext",
+    ].includes(mode)
+  )
     next = "victory";
   if (next !== wanted) {
     wanted = next;

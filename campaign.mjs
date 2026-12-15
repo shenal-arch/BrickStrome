@@ -183,11 +183,13 @@ try {
     interact();
     log("second relay");
     check(s.phase === 2, "second relay");
+    d.resume();
     walk(0, -16, true);
     walk(-6, -16, true);
     duel();
     log("Vesper Coil");
     check(s.phase === 3, "Vesper Coil defeated");
+    d.resume();
     walk(0, -16);
     walk(0, 5.8, true);
     walk(11, 5.8, true);
@@ -202,6 +204,7 @@ try {
     attack(4);
     log("cores");
     check(s.phase === 4, "generators");
+    d.resume();
     walk(48, -31, true, true);
     walk(48, -39, true, true);
     duel();
@@ -325,10 +328,13 @@ try {
     advance(9);
     duel();
     log("warden");
-    check(s.mode === "victory", "end");
+    check(s.mode === "arrival" && s.phase === 10, "second campaign arc");
     d.begin(d.saved());
     step(60);
-    check(d.saved().phase === 10, "free roam");
+    check(d.saved().phase === 10, "first expansion map");
+    d.begin({ ...d.saved(), phase: d.FREE });
+    step(60);
+    check(d.saved().phase === 20, "free roam");
     for (const a of d.secrets) {
       p.p.copy(a.p);
       p.v.set(0, 0, 0);
@@ -342,6 +348,14 @@ try {
       interact();
       step(70);
       check(p.ground && Math.abs(p.p.y - pad.h) < 0.01, "lift height");
+    }
+    for (const phase of [14, 18, 19]) {
+      d.begin({ phase, slot: "select", progress: 2 });
+      duel();
+      check(
+        s.mode === (phase === 19 ? "victory" : "arrival"),
+        "expansion duel " + phase,
+      );
     }
     console.log("PASS: campaign, checkpoints, all lifts and blue stud pickups");
   });

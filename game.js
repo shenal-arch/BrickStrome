@@ -1,4 +1,13 @@
 import {
+  makeDistrict,
+  hard,
+  sides,
+  specFor,
+  FREE,
+  sideStart,
+} from "./lostminute.js";
+export { FREE, sideStart };
+import {
   T,
   scene,
   PI,
@@ -131,6 +140,25 @@ export const ops = makeOps({
   prepareMission,
   sweeps,
 });
+export const district = makeDistrict({
+  P,
+  state,
+  spawn,
+  enemies,
+  nearest,
+  keys,
+  fail,
+  next,
+  telegraph,
+  save,
+  burst,
+  pulse,
+  say,
+  elite,
+  hurt,
+  sweeps,
+  clearTemp,
+});
 export const chapters = [
   ["First response", "Defeat the patrol near Tickwright."],
   ["Skyline signal", "Use the cyan lifts and reconnect both roof relays."],
@@ -157,9 +185,10 @@ export const chapters = [
     "The Rift Engine",
     "Beat the Rift Warden. When its shield rises, use E on both lit pylons.",
   ],
+  ...hard.map((x) => [x.title, x.steps[0].task]),
   ["City patrol", "Explore the rooftops and collect all 10 blue studs."],
+  ...sides.map((x) => [x.title, x.steps[0].task]),
 ];
-export const FREE = chapters.length - 1;
 export const number = (n) => String(n).padStart(2, "0");
 const home = [
   [0, 0, 52],
@@ -180,22 +209,28 @@ export function say(text, seconds = 2) {
 }
 export const saveKey = "brickstorm.neon.harbor.v1";
 const slotKey = (slot) =>
-  slot === "ops"
-    ? saveKey + ".ops"
-    : slot === "select"
-      ? saveKey + ".select"
-      : saveKey;
+  slot === "side"
+    ? saveKey + ".side"
+    : slot === "ops"
+      ? saveKey + ".ops"
+      : slot === "select"
+        ? saveKey + ".select"
+        : saveKey;
 export function read(slot = "main") {
   try {
     let s = JSON.parse(localStorage.getItem(slotKey(slot)));
     if (
       s &&
-      home[s.phase] &&
+      (home[s.phase] || specFor(s.phase) || s.phase === FREE) &&
       Array.isArray(s.taken) &&
       Array.isArray(s.broken) &&
       Array.isArray(s.active)
     )
-      return { ...s, slot };
+      return {
+        ...s,
+        slot,
+        phase: s.phase === 10 && !s.edition ? FREE : s.phase,
+      };
   } catch {
     state.saveOK = false;
   }
@@ -205,6 +240,9 @@ const memory = new Map();
 export function save() {
   const { phase, score, rare, broken, taken, active, kills } = state;
   const snapshot = JSON.stringify({
+    edition: 4,
+    checkpoint: state.checkpoint,
+    sideDone: state.sideDone,
     slot: state.slot,
     switches: state.switches,
     calibrated: !!state.calibrated,
@@ -366,6 +404,10 @@ function wave() {
   for (let s of stations)
     for (let m of s.lights)
       m.material = flat(state.active.includes(s.id) ? 0x00ff98 : 0xff4c88);
+  if (specFor(state.phase)) {
+    district.begin(specFor(state.phase));
+    return;
+  }
   if (state.ops) {
     ops.begin();
     return;
@@ -436,7 +478,9 @@ function clearTemp() {
       0;
 }
 export function start(data = null) {
+  district.stop();
   ops.stop();
+  clearChallenge();
   clearTemp();
   keys.clear();
   Object.assign(
@@ -444,6 +488,9 @@ export function start(data = null) {
     {
       mode: "play",
       slot: "main",
+      checkpoint: null,
+      sideDone: false,
+      finished: null,
       stage: 0,
       bonuses: 0,
       reason: "",
@@ -464,7 +511,7 @@ export function start(data = null) {
   );
   state.ops = state.slot === "ops";
   if (state.ops) state.phase = stages[state.stage][0];
-  setZone(state.phase);
+  setZone(specFor(state.phase)?.map ?? state.phase);
   mentor.g.visible = !zone;
   for (let c of crates) {
     c.g.visible = !state.broken.includes(c.id);
@@ -497,8 +544,8 @@ export function start(data = null) {
     volley: 0,
     inv: 1.5,
   });
-  P.p.set(...home[state.phase]);
-  if (state.phase === 9) P.pitch = 0.225;
+  P.p.set(...(home[state.phase] || home[10]));
+  if (zone?.phase === 9) P.pitch = 0.225;
   P.v.set(0, 0, 0);
   if (state.phase === 3) P.yaw = PI / 2;
   Object.assign(P, {
@@ -539,6 +586,12 @@ export function start(data = null) {
 }
 function next() {
   if (state.mode !== "play") return;
+  state.finished = state.ops
+    ? "n" + state.stage
+    : state.slot === "side"
+      ? "s" + (state.phase - sideStart)
+      : "m" + state.phase;
+  state.checkpoint = null;
   const noHits = state.perfect;
   if (noHits) {
     state.score += 250;
@@ -575,6 +628,17 @@ function next() {
     }
     return;
   }
+  if (state.slot === "side") {
+    state.mode = "sideWon";
+    state.sideDone = true;
+    state.score += 750;
+    state.progress = 0;
+    keys.clear();
+    clearTemp();
+    save();
+    sound("win");
+    return;
+  }
   state.phase++;
   state.progress = 0;
   if (state.phase >= 5) {
@@ -598,7 +662,9 @@ function next() {
   clearTemp();
   wave();
   prepareChallenge();
-  state.fanfare = 2.56;
+  state.mode = "brief";
+  keys.clear();
+  state.fanfare = 0;
   save();
   sound("save");
   say(
@@ -650,6 +716,7 @@ function defended(s) {
   return enemies.some((e) => e.zone === s.id);
 }
 export function goal() {
+  if (district.active) return district.goal();
   if (state.ops) return state.mode === "play" ? ops.goal() : null;
   if (zone) return missionGoal();
   if (state.anchor) return state.anchor;
@@ -671,6 +738,7 @@ export function actionText() {
   if (!P.hp) return "";
   if (nearSecret()) return "Unlock hidden cache";
   if (state.anchor && dist(state.anchor.p, P.p) < 3) return "Break the seal";
+  if (district.active) return district.prompt();
   if (state.ops) return ops.prompt();
   if (P.flight) return "";
   if (zone) return missionPrompt();
@@ -713,6 +781,10 @@ export function interact() {
     say("Seal broken  /  Attack now!");
     return;
   }
+  if (district.active) {
+    district.action();
+    return;
+  }
   if (state.ops) {
     ops.action();
     return;
@@ -734,7 +806,6 @@ export function interact() {
   if (dist(mentor.g.position, P.p) < 3.3) {
     if (state.phase === 0 && !enemies.length) {
       next();
-      state.mode = "brief";
     } else if (state.phase !== 0) {
       if (P.rest > 0) {
         sound("invalid");
@@ -968,7 +1039,7 @@ function damage(e, n, stun = 0.12, kind = "ability") {
   }
   if (e.kind === "brute" && e.stun <= 0 && e.bound <= 0 && n < 24)
     n = Math.max(2, Math.round(n * 0.45));
-  if (e.f && P.stealth) ops.alert();
+  if (e.f && P.stealth) district.active ? district.alarm() : ops.alert();
   if (
     e.boss &&
     e.stage < 2 &&
@@ -1075,6 +1146,7 @@ function hurt(n) {
     ) / 100,
   );
   state.perfect = false;
+  district.drop();
   P.hurt = 0.32;
   P.inv = 0.56;
   sound("hit");
@@ -1217,7 +1289,7 @@ export function power() {
   sound("charge", null, 0.5);
   sound("power" + k);
   say(skills[k], 1);
-  if (P.stealth && k !== 7) ops.alert();
+  if (P.stealth && k !== 7) district.active ? district.alarm() : ops.alert();
   if (k === 8 || k === 9) {
     P.cast = 0.32;
     if (k === 8) emberSpiral();
@@ -1398,9 +1470,9 @@ function updatePlayer(dt) {
       const fast = Math.hypot(v.x, v.z) > 7;
       P.stepTime = fast ? 0.237 : 0.355;
       sound(
-        state.phase === 7
+        zone?.phase === 7
           ? "ice"
-          : state.phase === 5
+          : zone?.phase === 5
             ? "deck"
             : zone || p.y > 3
               ? "metal"
@@ -1450,7 +1522,7 @@ const danger = new T.MeshBasicMaterial({
 });
 function telegraph(p, r, delay, jumpable, boss = null) {
   sound("warning", p, 0.57);
-  const g = group(scene, p.x, 0.12, p.z);
+  const g = group(scene, p.x, 0.12 + (district.active ? floor(p) : 0), p.z);
   let fill = cyl(g, danger, r, 0.021, 0, 0, 0, r, 48);
   fill.castShadow = false;
   ring(g, flat(0xff2852), r, 0.061, 0, 0.034, 0);
@@ -1488,13 +1560,16 @@ function injure(u, n) {
   else if (u?.objective) u.hit(n * tuning.damage);
 }
 function threat(e) {
-  if (e.raid && ops.protectedUnit) return ops.protectedUnit;
-  if (P.veil > 0 && !e.boss && dist(P.p, e.p) > 3) return ops.protectedUnit;
+  if (e.raid && (district.target || ops.protectedUnit))
+    return district.target || ops.protectedUnit;
+  if (P.veil > 0 && !e.boss && dist(P.p, e.p) > 3)
+    return district.target || ops.protectedUnit;
   return P;
 }
 function reinforcements(dt) {
   if (
     rank() === 0 ||
+    district.active ||
     state.phase < 2 ||
     state.ops ||
     !enemies.length ||
@@ -1810,7 +1885,7 @@ function projectiles(dt) {
       continue;
     }
     if (s.enemy) {
-      let victim = [P, ops.protectedUnit].find(
+      let victim = [P, district.target || ops.protectedUnit].find(
         (u) =>
           u &&
           ch(s.p, u.p) < (u.objective ? 1.36 : 0.76) &&
@@ -1910,11 +1985,16 @@ export function tick(dt) {
   challengeTick(dt);
   if (state.mode !== "play") return;
   bots(dt);
+  if (state.mode !== "play") return;
   spells(dt);
+  if (state.mode !== "play") return;
   projectiles(dt);
   if (state.mode !== "play") return;
   collect(dt);
-  if (state.ops) {
+  if (district.active) {
+    district.tick(dt);
+    if (state.mode !== "play") return;
+  } else if (state.ops) {
     ops.tick(dt);
     if (state.mode !== "play") return;
   } else if (zone) {
@@ -1947,6 +2027,7 @@ export function tick(dt) {
 }
 export function hidePlay() {
   clearChallenge();
+  district.stop();
   ops.stop();
   setZone(0);
   clearTemp();
@@ -2080,6 +2161,7 @@ function nearbyNode() {
   );
 }
 export function calibration() {
+  if (district.active) return district.dial();
   if (
     !zone ||
     state.phase !== 7 ||
@@ -2298,6 +2380,7 @@ function sweeps(dt) {
 export function missionInfo() {
   // Nightwatch supplies its own objectives through ops.info().
   if (!zone || state.ops || state.mode !== "play") return null;
+  if (district.active) return district.info();
   if (state.phase === 5)
     return [
       dockCount() + "/3",
@@ -2440,7 +2523,9 @@ function shiftBoss(e) {
   e.stage++;
   const illusion = e.kind === "vesper";
   if (e.stage === 1) {
-    const g = group(scene, illusion ? -16 : 48, 0.04, illusion ? -10 : -39);
+    const g = district.active
+      ? group(scene, 0, 0.04, 12)
+      : group(scene, illusion ? -16 : 48, 0.04, illusion ? -10 : -39);
     cyl(g, 0x132342, 0.83, 1, 0, 0.49, 0);
     cyl(g, 0xffba1d, 0.93, 0.21, 0, 1.04, 0);
     ring(g, flat(0xffd344), 1.94, 0.09, 0, 0.09, 0);
@@ -2535,6 +2620,7 @@ function clearChallenge() {
   state.attackGap = 0;
 }
 function prepareChallenge() {
+  if (district.active) return;
   clearChallenge();
   state.flankAt =
     12.1 - grade(state) * 1.32 - rank() * 0.92 + Math.random() * 1.75;

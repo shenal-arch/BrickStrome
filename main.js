@@ -1,4 +1,6 @@
-import { keyFor } from "./cast.js";
+import { linesFor, remember, logbook, unlocked } from "./story.js";
+import { sides, sideStart } from "./lostminute.js";
+import { keyFor, accents, palettes } from "./cast.js";
 import {
   T,
   scene,
@@ -96,6 +98,21 @@ let clock = 0,
   quality = 1,
   drag = false,
   lock = false;
+// Older linear saves predate the story log. A Mission Select save alone
+// cannot establish which earlier chapters were cleared.
+for (const [slot, prefix] of [
+  ["main", "m"],
+  ["ops", "n"],
+]) {
+  const cp = saved(slot);
+  if (!cp || cp.edition) continue;
+  const count =
+    slot === "ops"
+      ? Math.min(stages.length - 1, cp.stage)
+      : Math.min(10, cp.phase);
+  for (let i = 0; i < count; i++)
+    if (!unlocked(prefix + i)) remember(prefix + i, names[cp.k] ? cp.k : 0);
+}
 let selection = saved()?.k || 0;
 if (!names[selection]) selection = 0;
 P.k = selection;
@@ -128,6 +145,13 @@ function portraits() {
     $("portraits").append(button);
     scene.add(f.g);
   });
+  for (let i = heroes.length; i <= 14; i++) {
+    const f = figure(i);
+    stage.add(f.g);
+    renderer.render(stage, cam);
+    photos.push(renderer.domElement.toDataURL());
+    stage.remove(f.g);
+  }
 }
 portraits();
 const lineup = [0, 1, 2].map((i) => shade(scene, 2.51, 1.55));
@@ -256,6 +280,7 @@ function modal(mode, label, title, body, buttons) {
   el("eyebrow", label);
   el("heading", title);
   $("copy").innerHTML = body;
+  $("modal").querySelector("section").scrollTop = 0;
   $("buttons").replaceChildren();
   buttons.forEach(([name, fn], i) => {
     let b = document.createElement("button");
@@ -359,7 +384,9 @@ function pause() {
       : (zone?.name || "Neon Harbor") + "  /  " + chapters[S.phase][0],
     "Paused",
     "<p>" +
-      (S.ops ? stages[S.stage][2] : chapters[S.phase][1]) +
+      (S.ops
+        ? stages[S.stage][2]
+        : missionInfo()?.[1] || chapters[S.phase][1]) +
       "</p><p>" +
       names[P.k] +
       "  /  <em>" +
@@ -381,7 +408,124 @@ const arc = [
   "The rover decoded a four-note signal. Tune the crystals in sequence to open the orbital gate.",
   "The Rift Warden is drawing power from the station. Break both shield links each time it locks down.",
 ];
+function sceneName(id) {
+  const i = Number(id.slice(1));
+  if (id[0] === "n")
+    return "Nightwatch " + number(i + 1) + "  /  " + stages[i][1];
+  const side = id[0] === "s";
+  return (
+    (side ? "Side " : "Mission ") +
+    number(i + 1) +
+    "  /  " +
+    chapters[side ? sideStart + i : i][0]
+  );
+}
+let storyKey;
+function conversation(id, exit, replay = false) {
+  const script = linesFor(id);
+  let index = 0;
+  const done = () => {
+    storyKey = null;
+    if (!replay) visible("hud", true);
+    exit();
+  };
+  function redraw() {
+    const [speaker, line] = script[index];
+    const end = index === script.length - 1;
+    const buttons = [
+      [end ? (replay ? "Story log" : "Continue") : "Next", advance],
+    ];
+    if (index) buttons.push(["Previous", back]);
+    if (!end) buttons.push([replay ? "Close" : "Skip", done]);
+    modal(
+      "story",
+      (replay ? "Story log" : "Clear") + "  /  " + sceneName(id),
+      castNames[speaker],
+      '<div class="speaker"><img alt="" src="' +
+        photos[speaker] +
+        '"></div>' +
+        '<div class="line" aria-live="polite"></div>' +
+        '<div class="pages">' +
+        script
+          .map((_, i) => '<i class="' + (i <= index ? "lit" : "") + '"></i>')
+          .join("") +
+        "<span>" +
+        (index + 1) +
+        " / " +
+        script.length +
+        "</span></div>",
+      buttons,
+    );
+    $("copy").querySelector(".line").textContent = line;
+    $("modal").style.setProperty(
+      "--speaker",
+      "#" +
+        (accents[speaker] ?? palettes[speaker][3])
+          .toString(16)
+          .padStart(6, "0"),
+    );
+  }
+  function advance() {
+    if (index === script.length - 1) return done();
+    index++;
+    sound("switch");
+    redraw();
+  }
+  function back() {
+    if (index) {
+      index--;
+      sound("close");
+      redraw();
+    }
+  }
+  storyKey = (c) => {
+    if (c === "Escape") done();
+    else if (c === "ArrowLeft") back();
+    else if (["KeyE", "Enter", "Space", "ArrowRight"].includes(c)) advance();
+    else return false;
+    return true;
+  };
+  visible("hud", false);
+  redraw();
+}
 function stateModal() {
+  if (S.finished) {
+    const id = S.finished,
+      after = S.mode;
+    S.finished = null;
+    remember(id, P.k);
+    conversation(id, () => {
+      S.mode = after;
+      if (after === "brief") resume();
+      else stateModal();
+    });
+    return;
+  }
+  if (S.mode === "sideWon") {
+    modal(
+      "sideWon",
+      "Side mission complete  /  +750 points",
+      chapters[S.phase][0],
+      "<p>" +
+        S.score.toLocaleString() +
+        " points  ·  " +
+        S.kills +
+        " foes defeated</p><p>Conversation saved in the story log.</p>",
+      [
+        [
+          "Side missions",
+          () => {
+            title();
+            missions(2);
+          },
+        ],
+        ["Play again", () => begin({ slot: "side", phase: S.phase })],
+        ["Title screen", title],
+      ],
+    );
+    return;
+  }
+
   if (S.mode === "opsNext") {
     modal(
       "opsNext",
@@ -429,7 +573,8 @@ function stateModal() {
         number(S.phase + 1),
       chapters[S.phase][0],
       "<p>" +
-        arc[S.phase - 5] +
+        (arc[S.phase - 5] ||
+          "The Lost Minute  /  Hard mission  ·  Checkpoint after each objective") +
         "</p><p><em>" +
         chapters[S.phase][1] +
         "</em></p>",
@@ -437,14 +582,6 @@ function stateModal() {
         ["Play mission " + number(S.phase + 1), () => begin(saved())],
         ["Title screen", title],
       ],
-    );
-  if (S.mode === "brief")
-    modal(
-      "brief",
-      "Tickwright  /  Transmission 01",
-      "Signal lost",
-      "<p>“Vesper Coil has scrambled the harbor grid. I can track her illusions if you bring both rooftop relays back online.”</p><p>Follow the gold marker to a cyan lift and press <em>E</em>. Clear the rooftop, then use <em>E</em> at the tower. Jump down anywhere to return to the street.</p>",
-      [["Start mission", resume]],
     );
   if (S.mode === "lost")
     modal(
@@ -499,7 +636,7 @@ function difficultyMenu() {
           .join("") +
         '</div><p id="tip">' +
         tactics[v] +
-        "</p><p>Mission pressure rises every two levels. This setting applies across all three saves.</p>",
+        "</p><p>Pressure rises every two levels through mission 10. The Lost Minute and side missions start at Very Hard. This setting applies to all saves.</p>",
       [
         [
           "Apply",
@@ -644,64 +781,126 @@ function soloHUD() {
   }
   const hint = challengeHint();
   if (hint) el("desc", hint);
-  if (P.ice > 0 && S.phase === 8)
+  if (P.ice > 0 && zone?.phase === 8)
     el("toast", "Bars frozen  /  " + Math.ceil(P.ice) + "s");
 }
 $("setup").onclick = difficultyMenu;
 $("operations").onclick = operationMenu;
 
-function missions() {
-  const cp = saved("select");
-  let opts = [];
-  if (cp)
+function missions(tab = 0) {
+  const side = tab === 2,
+    archive = tab === 3;
+  const cp = saved(side ? "side" : "select");
+  const opts = [];
+  if (!archive && cp && !cp.sideDone)
     opts.push([
       cp.phase === FREE
         ? "Resume free roam"
-        : "Resume " + number(cp.phase + 1) + " · " + chapters[cp.phase][0],
+        : "Resume " +
+          number(cp.phase + 1 - (side ? sideStart : 0)) +
+          " · " +
+          chapters[cp.phase][0],
       () => begin(cp),
     ]);
   opts.push(["Back", title]);
-  const grid = chapters
-    .slice(0, FREE)
+  const tabs = [
+    "01–10  Harbor",
+    "11–20  Lost Minute",
+    "Side missions",
+    "Story log",
+  ]
     .map(
-      ([name], i) =>
-        '<button data-phase="' +
+      (name, i) =>
+        '<button data-tab="' +
         i +
-        '"><b>' +
-        number(i + 1) +
-        "</b>" +
+        '" aria-pressed="' +
+        (tab === i) +
+        '">' +
         name +
         "</button>",
     )
     .join("");
+  const offset = side ? sideStart : 10 * tab;
+  const grid = archive
+    ? logbook()
+        .map(
+          (id) =>
+            '<button data-scene="' + id + '">' + sceneName(id) + "</button>",
+        )
+        .join("")
+    : chapters
+        .slice(offset, offset + (side ? sides.length : 10))
+        .map(([name], i) => {
+          const phase = offset + i;
+          const complete = unlocked(side ? "s" + i : "m" + phase);
+          return (
+            '<button data-phase="' +
+            phase +
+            '"><b>' +
+            number((side ? i : phase) + 1) +
+            "</b>" +
+            name +
+            (complete ? '<i aria-label="Complete">✓</i>' : "") +
+            "</button>"
+          );
+        })
+        .join("");
+  const note = [
+    "Play any mission and continue from there. Mission Select has its own checkpoint.",
+    "Ten hard missions. Each objective starts a new checkpoint. Your main campaign stays saved.",
+    "Five optional stories. Starting a job replaces only your side mission checkpoint.",
+    "Finish a mission to unlock its conversation here. Replays leave your checkpoints untouched.",
+  ][tab];
   modal(
     "missions",
-    "Brickstorm  /  10 missions",
-    "Mission select",
-    '<div class="halves"><small>Neon Harbor</small><small>Aftershock • New</small></div><div class="levels">' +
+    "Brickstorm  /  20 missions  +  5 side missions",
+    [
+      "Mission select",
+      "The Lost Minute",
+      "Side missions",
+      "Story log  ·  " +
+        logbook().length +
+        " / " +
+        (FREE + sides.length + stages.length),
+    ][tab],
+    '<nav class="chapterTabs">' +
+      tabs +
+      '</nav><div class="' +
+      (archive ? "logGrid" : side ? "levels sideGrid" : "levels") +
+      '">' +
       grid +
-      "</div>" +
-      "<p>Pick any mission and play onward. Starting here replaces only the Mission Select checkpoint. Your main campaign stays saved.</p>",
+      "</div><p>" +
+      note +
+      "</p>",
     opts,
   );
+  $("copy")
+    .querySelectorAll("[data-tab]")
+    .forEach((b) => (b.onclick = () => missions(+b.dataset.tab)));
+  $("copy")
+    .querySelectorAll("[data-scene]")
+    .forEach(
+      (b) =>
+        (b.onclick = () =>
+          conversation(b.dataset.scene, () => missions(3), true)),
+    );
   $("copy")
     .querySelectorAll("[data-phase]")
     .forEach(
       (b) =>
         (b.onclick = () => {
-          const phase = Number(b.dataset.phase);
-          const prior = phase >= 3 ? [0, 1] : [];
-          let data = {
-            slot: "select",
+          const phase = +b.dataset.phase;
+          begin({
+            slot: side ? "side" : "select",
             phase,
-            active: prior,
+            active: phase >= 3 ? [0, 1] : [],
             broken: phase > 3 ? generators.map((g) => g.id) : [],
-          };
-          begin(data);
+          });
         }),
     );
 }
-$("missions").onclick = missions;
+$("missions").onclick = () => missions();
+
 $("play").onclick = () => begin(saved("main"));
 $("how").onclick = () => guide(true);
 $("fresh").onclick = () =>
@@ -723,6 +922,16 @@ function handleKey(e) {
     S.mode === "play"
   )
     e.preventDefault();
+  if (S.mode === "story" && storyKey && c !== "KeyM") {
+    if (
+      ["Enter", "Space"].includes(c) &&
+      document.activeElement.tagName === "BUTTON" &&
+      !e.repeat
+    )
+      return;
+    if (e.repeat || storyKey(c)) e.preventDefault();
+    return;
+  }
   if (e.repeat) return;
   if (c === "KeyM") {
     toggleSound();
@@ -871,7 +1080,7 @@ function radar(goal) {
       c.fillRect(-5, -45, 10, 90);
     }
     for (let a of zone.nodes) {
-      if (zone.phase === 9 && !a.light.visible) continue;
+      if (!a.g.visible || (zone.phase === 9 && !a.light.visible)) continue;
       dot(
         a.p,
         1.65,
@@ -952,7 +1161,9 @@ function hud() {
     "chapter",
     phase === FREE
       ? "FREE ROAM"
-      : "Mission " + number(phase + 1) + " / " + FREE,
+      : phase >= sideStart
+        ? "Side mission " + number(phase - sideStart + 1) + " / " + sides.length
+        : "Mission " + number(phase + 1) + " / " + FREE,
   );
   el("task", chapters[phase][0] + "  " + count);
   let desc = info?.[1] || chapters[phase][1];
