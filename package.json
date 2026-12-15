@@ -1,0 +1,25 @@
+{
+  "dependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2",
+    "esbuild": "^0.25.11",
+    "playwright-core": "^1.56.1",
+    "vite": "^7.2.2"
+  },
+  "name": "brickstorm",
+  "version": "3.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "compose": "node compose.mjs",
+    "build": "node build.mjs",
+    "test": "node build.mjs --test && node campaign.mjs && node nightwatch.mjs && node sound-test.mjs && node build.mjs && node release-test.mjs",
+    "format": "prettier --write *.js *.mjs style.css"
+  }
+}

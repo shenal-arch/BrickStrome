@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brickstorm • Siege of Neon Harbor</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="loading">BUILDING NEON HARBOR…</div>
+<script>
+window.addEventListener('error',function(e){
+ var label=document.getElementById('loading')
+ if(!label.hidden){
+  label.style.cssText='padding:10%;font:24px Arial;line-height:1.5'
+  label.textContent='Brickstorm could not start. Open this file in Edge or Chrome with hardware acceleration and WebGL 2 enabled. '+(e.message||'')
+ }
+})
+</script>
+<div id="menu" hidden>
+ <div class="scrim"></div>
+ <div id="brand"><span class="bolt"></span> NEON HARBOR <i></i> CITY STORIES</div>
+ <main>
+ <div id="logo"><div>BRICK</div><div>STORM</div></div>
+ <div class="strap"><b>★</b> SIEGE OF NEON HARBOR <b>★</b></div>
+ <div class="menuActions">
+ <button class="primary" id="play">START CAMPAIGN</button>
+ <button id="operations">NIGHTWATCH <span>8 STAGES</span></button>
+ <button id="setup">DIFFICULTY <span id="difficulty">NORMAL</span></button>
+ <button id="missions">MISSION SELECT</button>
+ <button id="how">HOW TO PLAY</button>
+ <button id="fresh" hidden>NEW CAMPAIGN</button>
+ </div>
+ </main>
+ <div id="sound"></div>
+ <div id="picker"><div id="pickTitle"><span>CHOOSE YOUR HERO</span></div><div id="portraits"></div><div id="heroLabel"></div></div>
+ <div class="edition">SINGLE PLAYER &nbsp; / &nbsp; 10 HEROES</div>
+</div>
+<div id="hud" hidden>
+ <div id="heroBox"><img id="avatar"><div><strong id="playerName"></strong><div class="track"><div id="hp"></div></div><span id="health"></span> <span class="money"> <i class="stud"></i> <b id="score"></b></span> <span class="blue"><i class="stud"></i> <b id="rare"></b></span></div></div>
+ <div id="mission"><small id="chapter"></small><h2 id="task"></h2><div id="desc"></div><div id="timer"></div><div id="rotor" hidden></div></div>
+ <div id="boss" hidden><b></b><div class="track"><div></div></div></div>
+ <div id="map"><canvas id="radar" width="320" height="320"></canvas><div id="area">NEON HARBOR</div></div>
+ <div id="ability"><b id="power"></b><div class="track"><div id="charge"></div></div><div id="evade"></div><span><kbd>J</kbd> Strike &nbsp; <kbd>K</kbd> Ranged &nbsp; <kbd>Q</kbd> Switch</span></div>
+ <div id="prompt"></div><div id="toast"></div>
+ <div id="overlay"></div><div id="hurt"></div>
+</div>
+<div id="modal" hidden><section><small id="eyebrow"></small><h1 id="heading"></h1><div id="copy"></div><div id="buttons"></div></section></div>
+<script type="module" src="./main.js"></script></body></html>
