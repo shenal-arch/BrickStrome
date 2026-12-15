@@ -2296,8 +2296,8 @@ function sweeps(dt) {
   }
 }
 export function missionInfo() {
-  if (!zone || state.mode === "arrival" || state.mode === "victory")
-    return null;
+  // Nightwatch supplies its own objectives through ops.info().
+  if (!zone || state.ops || state.mode !== "play") return null;
   if (state.phase === 5)
     return [
       dockCount() + "/3",

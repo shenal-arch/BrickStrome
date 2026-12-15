@@ -1068,9 +1068,12 @@ function frame(t) {
   else if (S.mode === "play") {
     let n = Math.ceil(dt / 0.016);
     for (let i = 0; i < n && S.mode === "play"; i++) tick(dt / n);
-    chase(S.time < 0.12 ? 0 : dt);
-    hud();
-    if (S.mode !== "play") stateModal();
+    // A completed stage has already advanced the save. Its next map is
+    // created only when the player chooses Deploy, so don't draw that HUD yet.
+    if (S.mode === "play") {
+      chase(S.time < 0.12 ? 0 : dt);
+      hud();
+    } else stateModal();
   } else {
     requestAnimationFrame(frame);
     return;

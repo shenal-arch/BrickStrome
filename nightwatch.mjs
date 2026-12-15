@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 const browser = await chromium.launch({
@@ -10,9 +11,58 @@ try {
   const page = await browser.newPage({
     viewport: { width: 1280, height: 720 },
   });
-  page.on("pageerror", (x) => console.log("ERROR", x.stack));
+  const errors = [];
+  page.on("pageerror", (x) => {
+    errors.push(x.message);
+    console.log("ERROR", x.stack);
+  });
   page.on("console", (m) => console.log(m.type(), m.text().slice(0, 600)));
   await page.goto(pathToFileURL(path.resolve("dist/test.html")).href);
+  await page.waitForSelector("#play");
+  // Cross the pier exit in a real animation frame. A tick-only test bypasses
+  // the HUD and the Deploy screen between the pier and the rover map.
+  await page.evaluate(() => {
+    dev.begin({ slot: "ops", stage: 2, score: 4524 });
+    dev.switchTo(9);
+    dev.ops.protectedUnit.p.z = 26.999;
+    dev.P.p.set(0, 0, 25);
+  });
+  const deploy = async (stage, name) => {
+    await page.waitForFunction(
+      (n) => dev.state.stage === n && dev.state.mode === "opsNext",
+      stage,
+      { timeout: 8000 },
+    );
+    assert.deepEqual(errors, []);
+    await page
+      .locator('#modal[data-mode="opsNext"]')
+      .waitFor({ timeout: 5000 });
+    assert.equal(await page.locator("#heading").textContent(), name);
+    const cp = await page.evaluate(() => dev.read("ops"));
+    assert.equal(cp.stage, stage);
+    assert.equal(cp.k, 9);
+    assert.ok(cp.score > 4524);
+    const button = page.locator("#buttons button").first();
+    assert.equal(await button.textContent(), "Deploy");
+    await button.click({ timeout: 8000 });
+    await page.waitForFunction(
+      (n) =>
+        dev.state.mode === "play" && dev.ops.n === n && dev.ops.time > 0.05,
+      stage,
+    );
+    assert.equal(await page.locator("#task").textContent(), name);
+    assert.deepEqual(errors, []);
+  };
+  await deploy(3, "Whiteout");
+  await page.evaluate(() => {
+    dev.ops.protectedUnit.p.z = -38.999;
+    dev.P.p.set(0, 0, -37);
+  });
+  await deploy(4, "Cold countdown");
+  console.log(
+    "PASS: Safe passage to Whiteout to Cold countdown with rendered HUD, checkpoints and Deploy",
+  );
+  await page.reload();
   await page.waitForSelector("#play");
   await page.evaluate(() => {
     let d = dev,
@@ -378,6 +428,7 @@ try {
       "PASS: tiers, objectives, solo switching, stealth, flight and freezing",
     );
   });
+  assert.deepEqual(errors, []);
 } finally {
   await browser.close();
 }
